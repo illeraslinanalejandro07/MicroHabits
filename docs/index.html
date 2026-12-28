@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>MicroHabits</title>
+  <meta name="description" content="Widget minimalista de microhábitos y rachas sin culpa para iPhone." />
+  <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MicroHabits" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <button id="btnToggleDay" class="pill-btn subtle" type="button">Editar Ayer</button>
+      <div class="topbar-actions">
+        <button id="btnWidgetGuide" class="pill-btn subtle" type="button" aria-label="Instalar y Widget">
+          <span>Widget iOS</span>
+        </button>
+        <button id="btnAddHabit" class="icon-add-btn" type="button" aria-label="Nuevo microhábito">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Content -->
+    <main class="content">
+      <section class="hero-header">
+        <div class="hero-title-row">
+          <h1 id="pageTitle">Hoy</h1>
+          <span id="dailyCounter" class="daily-counter"></span>
+        </div>
+        <p id="dateSubtitle" class="date-subtitle"></p>
+        <div id="progressTrack" class="progress-track hidden">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- Interactive iOS Widget Preview -->
+      <section id="widgetShowcase" class="widget-showcase hidden">
+        <div class="section-bar">
+          <span class="section-label">VISTA INTERACTIVA DEL WIDGET</span>
+          <div class="segmented-mini" role="tablist">
+            <button id="tabMediumWidget" class="seg-btn active" type="button">Medium 4×2</button>
+            <button id="tabSmallWidget" class="seg-btn" type="button">Small 2×2</button>
+          </div>
+        </div>
+        <div id="widgetContainer"></div>
+      </section>
+
+      <!-- Active Habits List -->
+      <section id="habitsSection" class="habits-section">
+        <div id="habitsList" class="habits-list"></div>
+      </section>
+
+      <!-- Archived Habits -->
+      <section id="archivedSection" class="archived-section hidden">
+        <button id="btnToggleArchived" class="archived-toggle" type="button">
+          <span id="archivedLabel">Archivados (0)</span>
+          <span id="archivedChevron">▾</span>
+        </button>
+        <div id="archivedList" class="archived-list hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Habit Sheet -->
+  <div id="formModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <button id="btnCancelForm" class="text-btn" type="button">Cancelar</button>
+        <h2 id="formTitle">Nuevo microhábito</h2>
+        <button id="btnSaveForm" class="text-btn primary" type="button">Guardar</button>
+      </div>
+      <form id="habitForm" class="sheet-body">
+        <div class="form-group">
+          <label class="group-label" for="inputTitle">MICROHÁBITO Y RESCATE</label>
+          <div class="card-inputs">
+            <input id="inputTitle" type="text" maxlength="40" placeholder="Nombre (ej. Leer 20 min)" required />
+            <div class="divider"></div>
+            <input id="inputMicro" type="text" maxlength="50" placeholder="Versión rescate opcional (ej. Leer 2 páginas)" />
+          </div>
+          <p class="group-hint">En días difíciles pulsa <strong>½</strong> para cumplir la versión mínima y mantener tu racha activa.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="group-label" for="selectGoal">RACHA SIN CULPA (META SEMANAL)</label>
+          <div class="card-inputs">
+            <select id="selectGoal">
+              <option value="7">7 días / semana (Diario)</option>
+              <option value="6">6 días / semana (1 día libre)</option>
+              <option value="5">5 días / semana (2 días libres)</option>
+            </select>
+          </div>
+          <p id="goalHint" class="group-hint">La racha requiere completar el hábito o su rescate todos los días.</p>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">ICONO</span>
+          <div id="iconPicker" class="icon-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">COLOR</span>
+          <div id="colorPicker" class="color-row"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Habit Detail & Monthly Heatmap Sheet -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <button id="btnCloseDetail" class="text-btn" type="button">Cerrar</button>
+        <h2 id="detailNavTitle">Detalle</h2>
+        <button id="btnEditFromDetail" class="text-btn primary" type="button">Editar</button>
+      </div>
+      <div id="detailBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- iOS Install, Scriptable Widget & Backup Sheet -->
+  <div id="widgetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <button id="btnCloseWidgetModal" class="text-btn" type="button">Cerrar</button>
+        <h2>Instalar en iPhone y Widget</h2>
+        <span></span>
+      </div>
+      <div class="sheet-body">
+        <div class="info-card">
+          <h3>1. Instalar la App en tu iPhone (sin Mac)</h3>
+          <ol class="steps-list">
+            <li>Abre este enlace en <strong>Safari</strong> desde tu iPhone.</li>
+            <li>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+            <li>Pulsa <strong>Añadir a pantalla de inicio</strong>.</li>
+          </ol>
+          <p class="small-note">Funcionará a pantalla completa como app nativa y 100 % sin conexión.</p>
+        </div>
+
+        <div class="info-card">
+          <h3>2. Añadir el Widget real en iPhone (vía Scriptable)</h3>
+          <p class="small-note">Para tener el widget en la pantalla de inicio de iOS sin compilar en Mac, usa la app gratuita <strong>Scriptable</strong> de la App Store:</p>
+          <ol class="steps-list">
+            <li>Instala <strong>Scriptable</strong> en tu iPhone, ábrela y pulsa <strong>+</strong>.</li>
+            <li>Renombra el script exactamente a <strong><code>MicroHabits</code></strong>.</li>
+            <li>Pulsa el botón de abajo para copiar el código y pégalo en Scriptable.</li>
+            <li>Añade un widget de <strong>Scriptable</strong> (Small o Medium) en tu pantalla de inicio y elige el script <code>MicroHabits</code>.</li>
+          </ol>
+          <div class="stack-buttons">
+            <button id="btnCopyScriptable" class="action-btn primary-btn" type="button">Copiar código para Scriptable</button>
+            <button id="btnSyncScriptable" class="action-btn secondary-btn" type="button">Enviar mis hábitos actuales a Scriptable</button>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>3. Copia de seguridad privada (.json)</h3>
+          <p class="small-note">Tus datos se guardan solo en tu iPhone. Puedes exportar o restaurar una copia en Archivos / iCloud Drive:</p>
+          <div class="stack-buttons horizontal">
+            <button id="btnExportJSON" class="action-btn secondary-btn" type="button">Exportar JSON</button>
+            <label class="action-btn secondary-btn file-label">
+              Importar JSON
+              <input id="inputImportJSON" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
